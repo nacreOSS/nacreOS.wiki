@@ -1,0 +1,28 @@
+# Boot and Build
+
+## Boot path
+
+The BIOS starts `src/boot/boot.asm` at `0x7c00`. The boot sector sets up a GDT, enters 32-bit protected mode, enables A20, and reads 100 sectors starting at LBA 1 from the primary ATA drive into physical address 1 MiB. It then transfers control to that address. The kernel entry establishes a stack at 2 MiB and calls `kernel_main`.
+
+The Makefile builds a disk image from the boot sector, kernel image, and padding for the boot loader's fixed-size read. The loader currently relies on the fixed 100-sector layout and polls the ATA status register without a timeout or explicit error handling.
+
+## Build and run
+
+Requires the `i686-elf` toolchain in `../cross/bin`, NASM, and QEMU.
+
+```sh
+./build.sh cb   # clean, then build
+./build.sh cbr  # clean, build, then run
+```
+
+The Makefile can also be invoked directly with `make build`, `make run`, and `make clean`. Generated binaries and intermediate objects are placed in `bin/` and `build/`.
+
+## Relevant files
+
+| Path | Role |
+| --- | --- |
+| `src/boot/boot.asm` | BIOS boot sector, protected-mode transition, and initial ATA read. |
+| `src/kernel.asm` | 32-bit entry, stack setup, PIC remapping, and call into C. |
+| `src/kernel.c` | Kernel subsystem initialization. |
+| `src/linker.ld` | Places the flat kernel image at 1 MiB. |
+| `Makefile`, `build.sh` | Build the boot sector, kernel, disk image, and optionally run QEMU. |
