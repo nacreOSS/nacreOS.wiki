@@ -9,3 +9,6 @@ NacreOS is a small x86 hobby operating system built from the ground up. It curre
 - [Roadmap](Roadmap) — the next implementation slices and their acceptance goals.
 
 This is an experimental learning project. The current hardware setup is intentionally simple and has not been validated across a broad range of machines.
+
+
+> Disclaimer: This wiki is AI Generated.
