@@ -10,6 +10,8 @@ This page records what the current code implements and the main limits to keep i
 
 `src/string/string.rs` is a `no_std` Rust module exporting C ABI `strlen`, `strcmp`, and `strncmp` helpers. The terminal calls Rust's `strlen`; the comparison helpers are available to C through `src/string/string.h`. These operate on NUL-terminated byte strings and do not allocate or assume UTF-8. The Rust module uses edition 2024.
 
+The values in `src/config.h` and `src/status.h` remain compile-time macros for C. `src/config.c` exports `NACREOS_SECTOR_SIZE_RS` from the sector-size macro, and `src/status.c` exports `_RS` status-code symbols for Rust to use without duplicating those values.
+
 ## Heap
 
 `src/memory/heap/` implements a fixed-size, block-based kernel heap with `kmalloc`, `kzalloc`, and `kfree` wrappers. Allocation and free paths validate block runs and reject invalid frees. The heap uses a fixed physical address and is not backed by a physical frame allocator.
@@ -24,4 +26,4 @@ This page records what the current code implements and the main limits to keep i
 
 ## Disk
 
-`src/disk/` exposes basic ATA PIO reads from the primary master drive through a disk interface. The boot sector has a separate fixed-size ATA read path. Both paths poll the controller without a timeout or full error handling, and the disk layer does not yet provide a filesystem.
+`src/disk/` exposes basic ATA PIO reads from the primary master drive through a disk interface. The Rust stream layer reads arbitrary byte ranges by splitting requests at sector boundaries. The boot sector has a separate fixed-size ATA read path. The ATA paths poll the controller without a timeout or full error handling, and the disk layer does not yet provide a filesystem.
