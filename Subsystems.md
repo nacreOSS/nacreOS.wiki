@@ -6,6 +6,10 @@ This page records what the current code implements and the main limits to keep i
 
 `src/kernel.c` initializes VGA text output, the heap, disk abstraction, IDT, and paging, then enables interrupts. The terminal writes to VGA text memory at `0xb8000`. It supports strings and newlines; it does not yet scroll when output reaches the bottom of the screen. One kernel status message currently spells “Initializing” as “Initilaizing.”
 
+## Rust string helpers
+
+`src/string/string.rs` is a `no_std` Rust module exporting C ABI `strlen`, `strcmp`, and `strncmp` helpers. The terminal calls Rust's `strlen`; the comparison helpers are available to C through `src/string/string.h`. These operate on NUL-terminated byte strings and do not allocate or assume UTF-8. The Rust module uses edition 2024.
+
 ## Heap
 
 `src/memory/heap/` implements a fixed-size, block-based kernel heap with `kmalloc`, `kzalloc`, and `kfree` wrappers. Allocation and free paths validate block runs and reject invalid frees. The heap uses a fixed physical address and is not backed by a physical frame allocator.

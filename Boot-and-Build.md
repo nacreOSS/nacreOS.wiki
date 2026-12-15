@@ -8,7 +8,9 @@ The Makefile builds a disk image from the boot sector, kernel image, and 100 sec
 
 ## Build and run
 
-Requires the `i686-elf` toolchain in `../cross/bin`, NASM, and QEMU. `build.sh` resolves `../cross` relative to the working directory, adds its `bin/` directory to `PATH`, and invokes the Makefile.
+Requires the `i686-elf` toolchain in `../cross/bin`, NASM, QEMU, and Rust with the `i686-unknown-linux-gnu` target installed. Install that Rust target with `rustup target add i686-unknown-linux-gnu`. Rust emits a 32-bit i686 object for the kernel; the final image is still linked freestanding by `i686-elf-gcc` and does not link a Linux runtime. `build.sh` resolves `../cross` relative to the working directory, adds its `bin/` directory to `PATH`, and invokes the Makefile.
+
+The Rust compiler and target can be overridden when invoking make, for example `make RUSTC=rustc RUST_TARGET=i686-unknown-linux-gnu build`.
 
 ```sh
 ./build.sh cb   # clean, then build
