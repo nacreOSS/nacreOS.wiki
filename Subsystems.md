@@ -4,7 +4,7 @@ This page records what the current code implements and the main limits to keep i
 
 ## Kernel and console
 
-`src/kernel.c` initializes VGA text output, the heap, disk abstraction, IDT, and paging, then enables interrupts. The terminal writes to VGA text memory at `0xb8000`. It supports strings and newlines; it does not yet scroll when output reaches the bottom of the screen.
+`src/kernel.c` initializes VGA text output, the heap, disk abstraction, IDT, and paging, then enables interrupts. The terminal writes to VGA text memory at `0xb8000`. It supports strings and newlines; it does not yet scroll when output reaches the bottom of the screen. One kernel status message currently spells “Initializing” as “Initilaizing.”
 
 ## Heap
 
@@ -16,8 +16,8 @@ This page records what the current code implements and the main limits to keep i
 
 ## Interrupts
 
-`src/idt/` installs the IDT and assembly stubs. The 8259 PICs are remapped to vectors `0x20`–`0x2f`; the timer, keyboard, and cascade lines are unmasked on the master PIC, while slave-PIC IRQs are masked. The keyboard handler prints a diagnostic. CPU exceptions currently halt safely rather than reporting saved state. A PIT-driven timer and scheduler are not implemented.
+`src/idt/` installs the IDT and assembly stubs. The 8259 PICs are remapped to vectors `0x20`–`0x2f`; IRQ0 (timer), IRQ1 (keyboard), and IRQ2 (cascade) are unmasked on the master PIC, while all slave-PIC IRQs are masked. The generic IRQ handler only acknowledges the interrupt; the keyboard handler prints a diagnostic and acknowledges IRQ1. No PIT programming or timer tick is implemented, so unmasking IRQ0 does not provide a functioning timer. CPU exceptions currently halt safely rather than reporting saved state.
 
 ## Disk
 
-`src/disk/` exposes basic ATA PIO reads from the primary master drive through a disk interface. The boot sector also has a fixed-size ATA read path. Reads poll the controller without a timeout or full error handling, and the disk layer does not yet provide a filesystem.
+`src/disk/` exposes basic ATA PIO reads from the primary master drive through a disk interface. The boot sector has a separate fixed-size ATA read path. Both paths poll the controller without a timeout or full error handling, and the disk layer does not yet provide a filesystem.

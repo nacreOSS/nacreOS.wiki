@@ -4,18 +4,18 @@
 
 The BIOS starts `src/boot/boot.asm` at `0x7c00`. The boot sector sets up a GDT, enters 32-bit protected mode, enables A20, and reads 100 sectors starting at LBA 1 from the primary ATA drive into physical address 1 MiB. It then transfers control to that address. The kernel entry establishes a stack at 2 MiB and calls `kernel_main`.
 
-The Makefile builds a disk image from the boot sector, kernel image, and padding for the boot loader's fixed-size read. The loader currently relies on the fixed 100-sector layout and polls the ATA status register without a timeout or explicit error handling.
+The Makefile builds a disk image from the boot sector, kernel image, and 100 sectors of padding for the boot loader's fixed-size read. The loader reads 100 sectors starting at LBA 1 into physical address 1 MiB. It currently polls the ATA status register without a timeout or explicit error handling.
 
 ## Build and run
 
-Requires the `i686-elf` toolchain in `../cross/bin`, NASM, and QEMU.
+Requires the `i686-elf` toolchain in `../cross/bin`, NASM, and QEMU. `build.sh` resolves `../cross` relative to the working directory, adds its `bin/` directory to `PATH`, and invokes the Makefile.
 
 ```sh
 ./build.sh cb   # clean, then build
 ./build.sh cbr  # clean, build, then run
 ```
 
-The Makefile can also be invoked directly with `make build`, `make run`, and `make clean`. Generated binaries and intermediate objects are placed in `bin/` and `build/`.
+The Makefile can also be invoked directly with `make build`, `make run`, and `make clean`. `make run` rebuilds as needed and starts `qemu-system-x86_64` with `bin/os.bin` as its disk. Generated binaries and intermediate objects are placed in `bin/` and `build/`.
 
 ## Relevant files
 
