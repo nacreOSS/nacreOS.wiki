@@ -8,9 +8,17 @@ This page records what the current code implements and the main limits to keep i
 
 ## Rust string helpers
 
-`src/string/string.rs` is a `no_std` Rust module exporting C ABI `strlen`, `strcmp`, and `strncmp` helpers. The terminal calls Rust's `strlen`; the comparison helpers are available to C through `src/string/string.h`. These operate on NUL-terminated byte strings and do not allocate or assume UTF-8. The Rust module uses edition 2024.
+`src/string/string.rs` is a `no_std` Rust module exporting C ABI `strlen`, `strnlen`, `strcmp`, `strncmp`, `isdigit`, and `todigit`. The terminal calls Rust's `strlen`; C callers use the declarations in `src/string/string.h`. These helpers operate on bytes, do not allocate, and do not assume UTF-8. The Rust module uses edition 2024.
 
 The values in `src/config.h` and `src/status.h` remain compile-time macros for C. `src/config.c` exports `NACREOS_SECTOR_SIZE_RS` from the sector-size macro, and `src/status.c` exports `_RS` status-code symbols for Rust to use without duplicating those values.
+
+## Path parsing
+
+`src/fs/pathparser.c` parses paths in the form `0:/directory/file` into a drive number and a linked list of path components. It bounds input paths using `NACREOS_MAX_PATH`, validates the drive prefix, and provides `pp_free()` to release a parsed path. Relative paths and current-directory resolution are not implemented yet.
+
+## Tests
+
+The module suites live in `src/tests/test_<module>.c`; their public wrappers are declared in `src/tests/test.h`. A wrapper such as `test_string()` runs that suite, prints its pass/fail summary and failure names to VGA, and returns `0` for pass or `1` for fail. `test_all()` runs every suite and prints aggregate totals. Kernel startup currently invokes `test_all()` after initialization. The disk and stream suites read the boot sector and verify its `0x55, 0xaa` signature at byte offsets 510–511, then release stream allocations. Other tests use local paging structures and free heap allocations; they do not switch the active page directory or alter interrupt state.
 
 ## Heap
 
