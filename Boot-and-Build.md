@@ -2,9 +2,9 @@
 
 ## Boot path
 
-The BIOS starts `src/boot/boot.asm` at `0x7c00`. The boot sector sets up a GDT, enters 32-bit protected mode, enables A20, and reads 128 sectors starting at LBA 1 from the primary ATA drive into physical address 1 MiB. It then transfers control to that address. The kernel entry establishes a stack at 2 MiB and calls `kernel_main`.
+The BIOS starts `src/boot/boot.asm` at `0x7c00`. The boot sector sets up a GDT, enters 32-bit protected mode, enables A20, and reads the kernel image starting at LBA 1 from the primary ATA drive into physical address 1 MiB. The Makefile calculates the sector count by rounding the kernel file size up to a 512-byte boundary and passes it to NASM. The loader then transfers control to the kernel, whose entry establishes a stack at 2 MiB and calls `kernel_main`.
 
-The Makefile builds a disk image from the boot sector, kernel image, and 100 sectors of padding. The fixed-size boot read currently requests 128 sectors starting at LBA 1; the padding keeps the image large enough for this read. The loader polls the ATA status register without a timeout or explicit error handling.
+The Makefile builds a disk image from the boot sector and kernel image, then extends it only to the next 512-byte boundary so the final ATA sector read is complete. The boot read count is based on the actual kernel size. The loader polls the ATA status register without a timeout or explicit error handling.
 
 ## Build and run
 

@@ -34,4 +34,4 @@ The module suites live in `src/tests/test_<module>.c`; their public wrappers are
 
 ## Disk
 
-`src/disk/` exposes basic ATA PIO reads from the primary master drive through a disk interface. The Rust stream layer reads arbitrary byte ranges by splitting requests at sector boundaries. The boot sector has a separate fixed-size ATA read path. The ATA paths poll the controller without a timeout or full error handling, and the disk layer does not yet provide a filesystem.
+`src/disk/` exposes basic ATA PIO reads from the primary master drive through a disk interface. The Rust stream layer reads arbitrary byte ranges by splitting requests at sector boundaries. The boot sector's initial ATA read count is calculated from the kernel image size at build time. Both ATA paths poll the controller without a timeout or full error handling, and the disk layer does not yet provide a filesystem.
